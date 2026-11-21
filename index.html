@@ -77,6 +77,9 @@
   .ladder-label .kind{display:block;font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--faint)}
   .ladder-label.edge-r{transform:translateX(-88%)}
   .ladder-label.edge-l{transform:translateX(-10%)}
+  .ladder.has-below{padding-bottom:92px}
+  .ladder-label.below{bottom:auto;top:32px}
+  .ladder-range{position:absolute;top:-2px;height:6px;border-radius:3px;background:var(--grad);transform-origin:left}
 
   /* ---------- ledger entries ---------- */
   .entry{padding:44px 0;position:relative}
@@ -137,6 +140,7 @@
   .band-val .t{font-weight:500;color:var(--muted);font-size:12px}
   .band-val.inside{top:11px}
   .band-val.inside .t{color:var(--ink);opacity:.7}
+  .band.from{background:linear-gradient(90deg,var(--teal),rgba(3,120,135,0))}
 
   /* ---------- sources / cta / afterword ---------- */
   .src{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);line-height:1.6}
@@ -168,6 +172,8 @@
   .motion-ok .band-val.go,.motion-ok .band-name.go{opacity:1;transform:none}
   .motion-ok .ladder-dot{opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .25s ease-out,transform .25s ease-out}
   .motion-ok .ladder-dot.go{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .motion-ok .ladder-range{transform:scaleX(0);transition:transform .7s var(--ease-data)}
+  .motion-ok .ladder-range.go{transform:scaleX(1)}
   .motion-ok .tabbar{transition:left .28s cubic-bezier(.4,0,.2,1),width .28s cubic-bezier(.4,0,.2,1)}
   .motion-ok .panel{transition:opacity .26s var(--ease-out),transform .26s var(--ease-out)}
   html:not(.motion-ok) .meter i{transform:scaleX(1)}
@@ -212,6 +218,7 @@
     .band-val.inside .t{color:var(--muted);opacity:1}
     .ladder-label .n,.ladder-label .kind{display:none}
     .ladder-label .v{font-size:12px}
+    .ladder.has-below{padding-bottom:52px}
   }
 </style>
 </head>
@@ -250,17 +257,17 @@
   <!-- ================= BATHROOM ================= -->
   <section class="panel on" id="p-bath" role="tabpanel" aria-labelledby="tab-bath" tabindex="-1">
 
-    <div class="ladder">
+    <div class="ladder has-below">
       <div class="ladder-title">Where each tier lands &middot; range vs typical average &middot; $0–$90K</div>
       <div class="ladder-rail">
         <span class="ladder-tick" style="left:27.8%"><span>$25K</span></span>
         <span class="ladder-tick" style="left:55.6%"><span>$50K</span></span>
         <span class="ladder-tick" style="left:83.3%"><span>$75K</span></span>
-        <span class="ladder-label edge-l" style="left:9.7%"><span class="n">Budget refresh</span><span class="kind">Range</span><span class="v">~$8.8K</span></span>
+        <span class="ladder-label below" style="left:32.8%"><span class="n">DuetRight full renovation</span><span class="kind">Range</span><span class="v">$24K–$35K</span></span>
         <span class="ladder-label" style="left:29%"><span class="n">Midrange</span><span class="kind">National avg</span><span class="v">$26,138</span></span>
         <span class="ladder-label" style="left:46.9%"><span class="n">Universal design</span><span class="kind">National avg</span><span class="v">$42,183</span></span>
         <span class="ladder-label edge-r" style="left:90.7%"><span class="n">Upscale</span><span class="kind">National avg</span><span class="v">$81,612</span></span>
-        <span class="ladder-dot" style="left:9.7%"></span>
+        <span class="ladder-range" style="left:26.7%;width:12.2%"></span>
         <span class="ladder-dot" style="left:29%"></span>
         <span class="ladder-dot" style="left:46.9%"></span>
         <span class="ladder-dot" style="left:90.7%"></span>
@@ -269,42 +276,14 @@
 
     <article class="entry">
       <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">01</div><div class="tier-name">Budget refresh</div><h3>Same layout, smart choices</h3></div>
+        <div><div class="ghost" aria-hidden="true">01</div><div class="tier-name">DuetRight full renovation</div><h3>A typical Seattle bathroom</h3></div>
         <div>
           <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="8250" data-tilde="1">~$8,250</span>–<span data-count="9250">$9,250</span></div>
-          <div class="price-meta">Sample build from our under-$10K guide</div>
+          <div class="price"><span data-count="24000">$24,000</span>–<span data-count="35000">$35,000</span></div>
+          <div class="price-meta">Our own 2026 projects, same footprint</div>
         </div>
       </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>Existing layout stays put — fixtures stay where they are</li>
-            <li>Tub surround reglazing instead of new tile</li>
-            <li>Stock vanity with top, mid-range faucet, standard toilet</li>
-            <li>New floor tile, mirror + light combo, fresh paint and trim</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>Moving the toilet, tub, or vanity</li>
-            <li>New waterproofing or a tiled shower</li>
-            <li>Permit fees, design retainers, or hidden-wall repairs</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>Layout changes or fixture moves — those change the plumbing scope</li>
-            <li>What’s behind the walls once we open them</li>
-            <li>Finish upgrades beyond this sample build</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footnote">This band holds when the layout stays put and nothing hidden turns up.<br>
-        <span class="chip">tub surround reglazing from ~$600</span></div>
+      <div class="footnote">Most of our full bathroom renovations land in this range. Your number comes after a walkthrough.</div>
     </article>
 
     <article class="entry">
@@ -446,7 +425,7 @@
       </div>
     </aside>
 
-    <p class="src">Sources: our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost" target="_top">2026 Seattle bathroom cost guide</a> (the bathroom tier figures above are national averages from the JLC 2025 Cost&nbsp;vs.&nbsp;Value Report) and our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost#under-10k" target="_top">under-$10K breakdown</a>.</p>
+    <p class="src">Sources: our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost" target="_top">2026 Seattle bathroom cost guide</a> (the Midrange, Universal design and Upscale figures above are national averages from the JLC 2025 Cost&nbsp;vs.&nbsp;Value Report) and our own 2026 projects.</p>
   </section>
 
   <!-- ================= TUB-TO-SHOWER ================= -->
@@ -460,19 +439,19 @@
         <span class="gridline" style="left:66.7%"><span>$30K</span></span>
         <span class="gridline" style="left:88.9%"><span>$40K</span></span>
         <div class="band-row">
-          <span class="band-name" style="left:15.6%">Direct swap</span>
-          <div class="band" style="left:15.6%;width:11.1%"></div>
-          <span class="band-val" style="left:28.7%">$7,000–$12,000 <span class="t">&middot; 3–5 days</span></span>
+          <span class="band-name" style="left:28.9%">Direct swap</span>
+          <div class="band from" style="left:28.9%;width:11.1%"></div>
+          <span class="band-val" style="left:42%">From $13,000 <span class="t">&middot; 3–5 days</span></span>
         </div>
         <div class="band-row">
-          <span class="band-name" style="left:33.3%">Tiled walk-in</span>
-          <div class="band" style="left:33.3%;width:15.6%"></div>
-          <span class="band-val" style="left:50.9%">$15,000–$22,000 <span class="t">&middot; 2–3 wks</span></span>
+          <span class="band-name" style="left:44.4%">Tiled walk-in</span>
+          <div class="band" style="left:44.4%;width:22.2%"></div>
+          <span class="band-val" style="left:68.7%">$20,000–$30,000 <span class="t">&middot; 2–3 wks</span></span>
         </div>
         <div class="band-row">
-          <span class="band-name" style="left:44.4%">Curbless</span>
-          <div class="band" style="left:44.4%;width:26.7%"></div>
-          <span class="band-val" style="left:73.1%">$20,000–$32,000 <span class="t">&middot; 3–4 wks</span></span>
+          <span class="band-name" style="left:53.3%">Curbless</span>
+          <div class="band" style="left:53.3%;width:24.4%"></div>
+          <span class="band-val" style="right:48.7%">$24,000–$35,000 <span class="t">&middot; 3–4 wks</span></span>
         </div>
         <div class="band-row">
           <span class="band-name" style="left:57.8%">Inside a full renovation</span>
@@ -486,8 +465,8 @@
       <div class="entry-top">
         <div><div class="ghost" aria-hidden="true">01</div><div class="tier-name">Direct swap</div><h3>Acrylic or solid-surface</h3></div>
         <div>
-          <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="7000">$7,000</span>–<span data-count="12000">$12,000</span></div>
+          <div class="price-prefix">Starting price</div>
+          <div class="price"><small>From</small> <span data-count="13000">$13,000</span></div>
           <div class="price-meta">Typically 3–5 working days</div>
         </div>
       </div>
@@ -525,7 +504,7 @@
         <div><div class="ghost" aria-hidden="true">02</div><div class="tier-name">Tiled walk-in</div><h3>Same footprint</h3></div>
         <div>
           <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="15000">$15,000</span>–<span data-count="22000">$22,000</span></div>
+          <div class="price"><span data-count="20000">$20,000</span>–<span data-count="30000">$30,000</span></div>
           <div class="price-meta">Typically 2–3 weeks</div>
         </div>
       </div>
@@ -563,7 +542,7 @@
         <div><div class="ghost" aria-hidden="true">03</div><div class="tier-name">Curbless</div><h3>Zero-threshold</h3></div>
         <div>
           <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="20000">$20,000</span>–<span data-count="32000">$32,000</span></div>
+          <div class="price"><span data-count="24000">$24,000</span>–<span data-count="35000">$35,000</span></div>
           <div class="price-meta">Typically 3–4 weeks</div>
         </div>
       </div>
@@ -721,7 +700,7 @@
         setTimeout(function(){ b.classList.add('go'); }, i * 90);
         setTimeout(function(){ if (names[i]) names[i].classList.add('go'); if (vals[i]) vals[i].classList.add('go'); }, i * 90 + 350);
       });
-      [].forEach.call(en.target.querySelectorAll('.ladder-dot'), function(d, i){
+      [].forEach.call(en.target.querySelectorAll('.ladder-range, .ladder-dot'), function(d, i){
         setTimeout(function(){ d.classList.add('go'); }, i * 90);
       });
     });
@@ -730,7 +709,7 @@
   function finishAll(scope){
     [].forEach.call(scope.querySelectorAll('.entry'), function(e){ e.classList.add('is-in'); });
     [].forEach.call(scope.querySelectorAll('[data-count]'), countUp);
-    [].forEach.call(scope.querySelectorAll('.meter i, .band, .band-name, .band-val, .ladder-dot'), function(el){ el.classList.add('go'); });
+    [].forEach.call(scope.querySelectorAll('.meter i, .band, .band-name, .band-val, .ladder-range, .ladder-dot'), function(el){ el.classList.add('go'); });
   }
   function arm(panel){
     if (!io || !motion()) { finishAll(panel); return; }
