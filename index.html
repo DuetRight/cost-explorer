@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Cost Explorer v3 "Anatomy of a price" (Sky 2026-11-27). One ruler for every price, one tappable cutaway.
-     Motion plays once on load or on tap. Nothing depends on scroll position. Prices: Angelo 2026-11-27 (tub to shower from $20,000; full bathroom from $30,000, materials included). -->
+     Motion plays once on load or on tap. Nothing depends on scroll position. Prices: Angelo 2026-11-27. Nothing under $20,000. Tub to walk-in shower $20,000-$30,000 is the smallest project; full bathroom from $30,000 with materials; upscale can reach $120,000+. No national averages on the ruler. -->
 <style>
 :root{--teal:#037887;--teal-d:#025965;--amber:#FFBB2F;--gold:#D4A853;--ink:#1f2324;--char:#424143;--muted:#636264;
 --paper:#FFFDFA;--mist:#eef3f1;--line:rgba(66,65,67,.16);--ease:cubic-bezier(.22,1,.36,1)}
@@ -47,7 +47,8 @@ button{font:inherit;color:inherit}
 .bar.from{background:linear-gradient(90deg,var(--teal) 0,rgba(3,120,135,0))}
 .row.ours .bar{background:var(--amber);box-shadow:0 0 0 2px rgba(255,187,47,.3)}
 .row.ours .bar.from{background:linear-gradient(90deg,var(--amber) 35%,rgba(255,187,47,0));box-shadow:none}
-.dot{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);border:3.5px solid #8a8f90;animation:pop .5s var(--ease) both;animation-delay:calc(var(--i)*70ms + 250ms)}
+.bar.reach{background:repeating-linear-gradient(90deg,rgba(3,120,135,.45) 0 6px,transparent 6px 12px);border-radius:0;height:4px;top:6px}
+.dot{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);border:3.5px solid var(--teal);animation:pop .5s var(--ease) both;animation-delay:calc(var(--i)*70ms + 250ms)}
 .tag{display:inline-block;margin-left:8px;margin-top:2px;padding:2px 8px;border-radius:99px;background:var(--amber);color:var(--ink);font-size:11px;font-weight:700;vertical-align:1px;white-space:nowrap}
 .chev{display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(45deg);transition:transform .25s;vertical-align:3px}
 .row.open .chev{transform:rotate(225deg);vertical-align:-1px}
@@ -114,9 +115,9 @@ button{font:inherit;color:inherit}
 <div class="wrap">
 <p class="eyebrow">Real Seattle numbers</p>
 <h1>Every price on one ruler.</h1>
-<p class="lede">These are the ranges we publish for Seattle bathrooms. Tap any line to see what it includes. No email needed.</p>
+<p class="lede">Four lines, smallest to largest. Tap any line to see what it includes. No email needed.</p>
 
-<div class="ruler" id="ruler" aria-label="Price ranges from zero to ninety thousand dollars"></div>
+<div class="ruler" id="ruler" aria-label="Price ranges from zero to one hundred thirty thousand dollars"></div>
 
 <section class="anat" aria-labelledby="anat-h">
 <p class="eyebrow">Anatomy of a price</p>
@@ -138,58 +139,39 @@ button{font:inherit;color:inherit}
 <details class="fine">
 <summary>How to read these numbers</summary>
 <p>They are honest starting points from our published Seattle guides, not bids. Each range is labor and materials for the named scope in a Seattle home. A real quote is scope-based: your home's condition, your material choices and what we find behind the walls all move the number. Austin prices every DuetRight project, so the numbers on this page and the numbers on a quote come from the same math.</p>
-<p>Sources: our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost" target="_top">2026 Seattle bathroom cost guide</a>, our <a href="https://www.duetright.com/blog/tub-to-shower-conversion-seattle" target="_top">tub-to-shower conversion guide</a> and our own 2026 projects. Midrange, Universal design and Upscale are national averages from the JLC 2025 Cost vs. Value Report. They are industry context, not a prediction for your home and not a promise of resale return.</p>
+<p>More detail: our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost" target="_top">Seattle bathroom cost guide</a> and our <a href="https://www.duetright.com/blog/tub-to-shower-conversion-seattle" target="_top">tub-to-shower conversion guide</a>.</p>
 </details>
 </div>
 
 <script>
 (function(){
 'use strict';
-var MAX = 90000;
+var MAX = 130000;
 var GROUPS = [
-{ title: 'Full bathroom', rows: [
- { id:'full', ours:true, name:'Full bathroom renovation', from:30000, tag:'Materials included',
-   time:'Same footprint. Materials and the vanity are included',
-   note:'Our full bathroom renovations start here. Your number comes after a walkthrough.' }
-]},
 { title: 'Showers', rows: [
- { id:'swap', name:'Tub to shower, direct swap', from:20000, time:'Acrylic or solid-surface. Typically 3 to 5 working days',
-   inc:['Tub out, one-piece or multi-piece shower in. Same footprint, same drain','New valve trim, glass door or curtain rod, patch and paint','Permanent, code-compliant acrylic or solid-surface unit'],
-   not:['A tiled shower or new waterproofing membrane','Moving the drain or changing the footprint','Permit fees when a jurisdiction requires them'],
-   mv:['Unit quality: acrylic vs solid-surface','Valve and glass choices','Patch-and-paint scope after the swap'],
-   note:'A liner installed over an existing tub in a day is a different product, with a different lifespan, than a conversion.' },
- { id:'tiled', name:'Tiled walk-in shower', lo:20000, hi:30000, time:'Same footprint. Typically 2 to 3 weeks',
+ { id:'walkin', name:'Tub to walk-in shower', lo:20000, hi:30000, tag:'Smallest project we take on', time:'Same footprint. Typically 2 to 3 weeks',
    inc:['Full waterproofing system and sloped pan','Floor-to-ceiling tile, niche, pressure-balancing valve','Semi-frameless glass panel'],
    not:['A curbless, zero-threshold floor','Fixture moves or a larger footprint','Permit fees. A plumbing permit is usually required and sits outside this range'],
    mv:['Tile choice and wall area','Waterproofing system complexity','Glass and valve upgrades'],
    note:'The tile is not what fails. The membrane underneath is. Most of the labor happens before you ever see tile.' },
- { id:'curbless', name:'Curbless shower', lo:24000, hi:35000, time:'Zero-threshold. Typically 3 to 4 weeks',
+ { id:'curbless', name:'Curbless walk-in shower', lo:24000, hi:35000, time:'Zero-threshold. Typically 3 to 4 weeks',
    inc:['Recessed or re-framed subfloor for a flush shower floor','Linear drain, extended waterproofing, larger glass','Bench and grab-bar blocking'],
    not:['A full-bath renovation (vanity, toilet, flooring outside the shower)','Design retainers or structural surprises in the floor system','Building-permit fees where framing changes'],
    mv:['How much the subfloor needs to drop','Waterproofing extent','Glass size and finish level'],
-   note:'A flush floor is the accessibility move, and it usually looks cleaner too.' },
- { id:'inside', name:'Shower inside a full renovation', lo:30000, hi:45000, plus:true, time:'Typically 4 to 6 weeks',
-   inc:['The conversion plus flooring, vanity, toilet, lighting','Exhaust ventilation, electrical and finishes','One crew and one timeline for the wet room'],
-   not:['Expanding the room or a major layout redesign','Designer fixtures or custom millwork beyond this range','Permit fees. Plumbing and electrical permits are typical and sit outside this range'],
-   mv:['Finish level across the whole room','Fixture moves and waterproofing','Electrical and ventilation upgrades'],
-   note:'Doing the conversion inside a full renovation keeps one crew and one timeline, instead of two projects a year apart.' }
+   note:'A flush floor is the accessibility move, and it usually looks cleaner too.' }
 ]},
-{ title: 'For context', sub:'National averages (JLC 2025). Not Seattle quotes.', rows: [
- { id:'mid', name:'Midrange', avg:26138, time:'Full renovation, same footprint. Typical 5×7 full bathroom',
-   inc:['All four fixtures updated: toilet, sink, tub, shower','Durable, timeless finishes, not high-end customization','Same footprint: no expansion, no major layout change'],
-   not:['Expanding the room or moving walls','Designer fixtures or custom millwork','Permit fees, structural surprises, hazardous-material work'],
-   mv:['Room size versus a 5×7','Waterproofing complexity','Finish level and fixture choices'],
-   note:'JLC 2025 Cost vs. Value (national): about 80% recouped, reported value added $20,915.' },
- { id:'ud', name:'Universal design', avg:42183, time:'Aging-in-place. Typical accessible 5×7',
-   inc:['Fully wheelchair-accessible 5×7 bath with a residential finish','Widened entry, curbless shower, blocking for grab bars','Comfort-height toilet and an adaptive vanity'],
-   not:['Expanding beyond a 5×7 footprint','Medical-grade equipment or custom accessibility millwork','Permit fees, structural reframing surprises, hazardous-material work'],
-   mv:['How much the entry and framing need to change','Waterproofing for a curbless floor','Fixture and finish choices'],
-   note:'JLC 2025 Cost vs. Value (national): about 61.2% recouped, reported value added $25,812.' },
- { id:'up', name:'Upscale', avg:81612, time:'Expansion and retreat. Footprint typically grows from about 35 to about 100 sq ft',
-   inc:['Primary bath expanded, typically from about 35 toward 100 sq ft','Layout rebuilt around comfort; fixtures often move','Larger tiled shower, soaking tub, dual-sink vanity'],
-   not:['Design retainers and custom architectural services','Structural surprises once walls come down','Permit fees, HOA fees or finishes beyond this tier'],
+{ title: 'Full bathroom', rows: [
+ { id:'full', ours:true, name:'Full bathroom renovation', from:30000, tag:'Materials included',
+   time:'Same footprint. Materials and the vanity are included',
+   inc:['The shower plus flooring, vanity, toilet and lighting','Exhaust ventilation, electrical and finishes','One crew and one timeline for the whole room'],
+   not:['Expanding the room or a major layout redesign','Designer fixtures or custom millwork','Permit fees. Plumbing and electrical permits are typical and sit outside this price'],
+   mv:['Finish level across the whole room','Fixture moves and waterproofing','Electrical and ventilation upgrades'],
+   note:'Our full bathroom renovations start here. Your number comes after a walkthrough.' },
+ { id:'up', name:'Upscale or expanded bathroom', reach:120000, time:'Bigger room, new layout, high-end finishes',
+   inc:['A larger footprint or a layout rebuilt around comfort','Larger shower, soaking tub or dual-sink vanity','Higher-end finishes and fixtures throughout'],
+   not:['Design retainers and custom architectural services','Structural surprises once walls come down','Permit fees and HOA fees'],
    mv:['How far the footprint grows','Waterproofing and wet-room complexity','Fixture and finish level'],
-   note:'JLC 2025 Cost vs. Value (national): about 41.7% recouped, reported value added $34,000.' }
+   note:'Layout changes, more square footage and high-end finishes take a bathroom well past the starting price.' }
 ]}];
 
 function k(n){ return '$' + (n/1000).toFixed(n % 1000 ? 1 : 0).replace(/\.0$/,'') + 'K'; }
@@ -198,13 +180,13 @@ function pct(n){ return (n / MAX * 100).toFixed(2) + '%'; }
 function list(cls, title, items){ return '<div class="' + cls + '"><h3>' + title + '</h3><ul>' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>'; }
 
 var ruler = document.getElementById('ruler'), html = '', i = 0;
-html += '<div class="axis" aria-hidden="true">' + [0,25000,50000,75000].map(function(v){ return '<span style="left:' + pct(v) + '">' + (v ? k(v) : '$0') + '</span>'; }).join('') + '</div>';
-html += '<div class="grid" aria-hidden="true">' + [25000,50000,75000].map(function(v){ return '<i style="left:' + pct(v) + '"></i>'; }).join('') + '</div>';
+html += '<div class="axis" aria-hidden="true">' + [0,25000,50000,75000,100000,125000].map(function(v){ return '<span style="left:' + pct(v) + '">' + (v ? k(v) : '$0') + '</span>'; }).join('') + '</div>';
+html += '<div class="grid" aria-hidden="true">' + [25000,50000,75000,100000,125000].map(function(v){ return '<i style="left:' + pct(v) + '"></i>'; }).join('') + '</div>';
 GROUPS.forEach(function(g){
   html += '<div><p class="group">' + g.title + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</p></div>';
   g.rows.forEach(function(r){
     var price, mark;
-    if (r.avg) { price = full(r.avg) + ' <small>avg</small>'; mark = '<span class="dot" style="left:' + pct(r.avg) + '"></span>'; }
+    if (r.reach) { price = '<small>can reach</small> ' + full(r.reach) + '+'; mark = '<span class="bar reach" style="left:' + pct(30000) + ';width:' + pct(r.reach - 30000) + '"></span><span class="dot" style="left:' + pct(r.reach) + '"></span>'; }
     else if (r.from) { price = '<small>from</small> ' + full(r.from); mark = '<span class="bar from" style="left:' + pct(r.from) + ';width:' + pct(r.ours ? 16000 : 9000) + '"></span>'; }
     else { price = k(r.lo) + ' to ' + k(r.hi) + (r.plus ? '+' : ''); mark = '<span class="bar' + (r.plus ? ' plus' : '') + '" style="left:' + pct(r.lo) + ';width:' + pct(r.hi - r.lo + (r.plus ? 6000 : 0)) + '"></span>'; }
     var cols = r.inc ? '<div class="cols">' + list('in', 'Includes', r.inc) + list('no', 'Not included', r.not) + list('mv', 'What moves the number', r.mv) + '</div>' : '';
