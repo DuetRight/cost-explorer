@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Cost Explorer v3 "Anatomy of a price" (Sky 2026-11-27). One ruler for every price, one tappable cutaway.
-     Motion plays once on load or on tap. Nothing depends on scroll position. Prices: PRICE-CHANGE-SPEC 2026-11-21. -->
+     Motion plays once on load or on tap. Nothing depends on scroll position. Prices: Angelo 2026-11-27 (tub to shower from $20,000; full bathroom from $30,000, materials included). -->
 <style>
 :root{--teal:#037887;--teal-d:#025965;--amber:#FFBB2F;--gold:#D4A853;--ink:#1f2324;--char:#424143;--muted:#636264;
 --paper:#FFFDFA;--mist:#eef3f1;--line:rgba(66,65,67,.16);--ease:cubic-bezier(.22,1,.36,1)}
@@ -46,6 +46,7 @@ button{font:inherit;color:inherit}
 .bar.plus{border-radius:99px 0 0 99px;background:linear-gradient(90deg,var(--teal) 70%,rgba(3,120,135,0))}
 .bar.from{background:linear-gradient(90deg,var(--teal) 0,rgba(3,120,135,0))}
 .row.ours .bar{background:var(--amber);box-shadow:0 0 0 2px rgba(255,187,47,.3)}
+.row.ours .bar.from{background:linear-gradient(90deg,var(--amber) 35%,rgba(255,187,47,0));box-shadow:none}
 .dot{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);border:3.5px solid #8a8f90;animation:pop .5s var(--ease) both;animation-delay:calc(var(--i)*70ms + 250ms)}
 .tag{display:inline-block;margin-left:8px;margin-top:2px;padding:2px 8px;border-radius:99px;background:var(--amber);color:var(--ink);font-size:11px;font-weight:700;vertical-align:1px;white-space:nowrap}
 .chev{display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(45deg);transition:transform .25s;vertical-align:3px}
@@ -147,12 +148,12 @@ button{font:inherit;color:inherit}
 var MAX = 90000;
 var GROUPS = [
 { title: 'Full bathroom', rows: [
- { id:'full', ours:true, name:'Full bathroom renovation', lo:24000, hi:35000, tag:'Most of ours',
-   time:'Our own 2026 projects, same footprint',
-   note:'Most of our full bathroom renovations land in this range. Your number comes after a walkthrough.' }
+ { id:'full', ours:true, name:'Full bathroom renovation', from:30000, tag:'Materials included',
+   time:'Same footprint. Materials and the vanity are included',
+   note:'Our full bathroom renovations start here. Your number comes after a walkthrough.' }
 ]},
 { title: 'Showers', rows: [
- { id:'swap', name:'Tub to shower, direct swap', from:13000, time:'Acrylic or solid-surface. Typically 3 to 5 working days',
+ { id:'swap', name:'Tub to shower, direct swap', from:20000, time:'Acrylic or solid-surface. Typically 3 to 5 working days',
    inc:['Tub out, one-piece or multi-piece shower in. Same footprint, same drain','New valve trim, glass door or curtain rod, patch and paint','Permanent, code-compliant acrylic or solid-surface unit'],
    not:['A tiled shower or new waterproofing membrane','Moving the drain or changing the footprint','Permit fees when a jurisdiction requires them'],
    mv:['Unit quality: acrylic vs solid-surface','Valve and glass choices','Patch-and-paint scope after the swap'],
@@ -167,7 +168,7 @@ var GROUPS = [
    not:['A full-bath renovation (vanity, toilet, flooring outside the shower)','Design retainers or structural surprises in the floor system','Building-permit fees where framing changes'],
    mv:['How much the subfloor needs to drop','Waterproofing extent','Glass size and finish level'],
    note:'A flush floor is the accessibility move, and it usually looks cleaner too.' },
- { id:'inside', name:'Shower inside a full renovation', lo:26000, hi:45000, plus:true, time:'Typically 4 to 6 weeks',
+ { id:'inside', name:'Shower inside a full renovation', lo:30000, hi:45000, plus:true, time:'Typically 4 to 6 weeks',
    inc:['The conversion plus flooring, vanity, toilet, lighting','Exhaust ventilation, electrical and finishes','One crew and one timeline for the wet room'],
    not:['Expanding the room or a major layout redesign','Designer fixtures or custom millwork beyond this range','Permit fees. Plumbing and electrical permits are typical and sit outside this range'],
    mv:['Finish level across the whole room','Fixture moves and waterproofing','Electrical and ventilation upgrades'],
@@ -204,7 +205,7 @@ GROUPS.forEach(function(g){
   g.rows.forEach(function(r){
     var price, mark;
     if (r.avg) { price = full(r.avg) + ' <small>avg</small>'; mark = '<span class="dot" style="left:' + pct(r.avg) + '"></span>'; }
-    else if (r.from) { price = '<small>from</small> ' + full(r.from); mark = '<span class="bar from" style="left:' + pct(r.from) + ';width:' + pct(9000) + '"></span>'; }
+    else if (r.from) { price = '<small>from</small> ' + full(r.from); mark = '<span class="bar from" style="left:' + pct(r.from) + ';width:' + pct(r.ours ? 16000 : 9000) + '"></span>'; }
     else { price = k(r.lo) + ' to ' + k(r.hi) + (r.plus ? '+' : ''); mark = '<span class="bar' + (r.plus ? ' plus' : '') + '" style="left:' + pct(r.lo) + ';width:' + pct(r.hi - r.lo + (r.plus ? 6000 : 0)) + '"></span>'; }
     var cols = r.inc ? '<div class="cols">' + list('in', 'Includes', r.inc) + list('no', 'Not included', r.not) + list('mv', 'What moves the number', r.mv) + '</div>' : '';
     html += '<div class="row' + (r.ours ? ' ours' : '') + '" style="--i:' + (i++) + '">' +
