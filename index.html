@@ -3,794 +3,293 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>DuetRight — Renovation Cost Explorer</title>
+<title>DuetRight | Seattle bathroom price ranges</title>
 <meta name="robots" content="noindex" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Cost Explorer v3 "Anatomy of a price" (Sky 2026-11-27). One ruler for every price, one tappable cutaway.
+     Motion plays once on load or on tap. Nothing depends on scroll position. Prices: PRICE-CHANGE-SPEC 2026-11-21. -->
 <style>
-  :root{
-    --teal:#037887; --accent:#056D5F; --teal-deep:#056D5F; --teal-deeper:#034740;
-    --ink:#2C2B2E; --muted:#5c5b5d; --faint:#8a898b;
-    --paper:#FFFDFA; --line:rgba(44,43,46,.12); --line-soft:rgba(44,43,46,.08); --grid:rgba(44,43,46,.06);
-    --grad:linear-gradient(90deg,var(--teal),var(--accent));
-    --ease-out:cubic-bezier(.22,1,.36,1); --ease-data:cubic-bezier(.16,1,.3,1);
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--paper);color:var(--ink);
-    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    font-size:16px;line-height:1.6}
-  .wrap{max-width:1120px;margin:0 auto;padding:40px clamp(20px,5vw,48px) 56px}
-  a{color:var(--teal-deep)}
+:root{--teal:#037887;--teal-d:#025965;--amber:#FFBB2F;--gold:#D4A853;--ink:#1f2324;--char:#424143;--muted:#636264;
+--paper:#FFFDFA;--mist:#eef3f1;--line:rgba(66,65,67,.16);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--char);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 40px}
+h1,h2,h3{color:var(--ink);letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800}
+h2{font-size:clamp(24px,3.6vw,34px);font-weight:700}
+p{margin:0}
+a{color:var(--teal);font-weight:600}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.lede{margin-top:10px;font-size:17px;max-width:56ch}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
 
-  /* ---------- standfirst ---------- */
-  .deck-rule{width:64px;height:2px;background:var(--grad);transform-origin:left center}
-  .kicker{margin-top:18px;font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--teal-deep)}
-  h1{margin:10px 0 0;font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-.025em;line-height:1.12;max-width:18ch}
-  .standfirst{margin:16px 0 0;font-size:clamp(17px,1.4vw,18px);color:var(--muted);max-width:62ch}
+/* ---------- ruler ---------- */
+.ruler{position:relative;margin-top:26px;--pad:0px}
+.axis{position:relative;display:block;height:26px;background:linear-gradient(var(--paper) 70%,rgba(255,253,250,0));font-size:11.5px;font-weight:600;color:var(--muted)}
+.axis span{position:absolute;top:2px;transform:translateX(-50%)}
+.axis span:first-child{transform:none}
+.grid{position:absolute;inset:26px 0 0 0;pointer-events:none}
+.grid i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.group{position:relative;margin:18px 0 4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--paper);display:inline-block;padding-right:8px}
+.group small{display:block;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;margin-top:2px}
+.row{position:relative;border-bottom:1px solid var(--line)}
+.row>button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:12px 0 14px;min-height:44px}
+.row .top{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.row .name{font-weight:600;color:var(--ink);font-size:15.5px;background:var(--paper);padding-right:6px}
+.row .price{font-weight:800;color:var(--ink);font-size:17px;letter-spacing:-.01em;white-space:nowrap;background:var(--paper);padding-left:6px}
+.row .price small{font-weight:600;font-size:12px;color:var(--muted)}
+.track{position:relative;height:16px;margin-top:8px}
+.bar{position:absolute;top:2px;height:12px;border-radius:99px;background:var(--teal);transform-origin:0 50%;animation:grow .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 150ms)}
+.bar.plus{border-radius:99px 0 0 99px;background:linear-gradient(90deg,var(--teal) 70%,rgba(3,120,135,0))}
+.bar.from{background:linear-gradient(90deg,var(--teal) 0,rgba(3,120,135,0))}
+.row.ours .bar{background:var(--amber);box-shadow:0 0 0 2px rgba(255,187,47,.3)}
+.dot{position:absolute;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--paper);border:3.5px solid #8a8f90;animation:pop .5s var(--ease) both;animation-delay:calc(var(--i)*70ms + 250ms)}
+.tag{display:inline-block;margin-left:8px;margin-top:2px;padding:2px 8px;border-radius:99px;background:var(--amber);color:var(--ink);font-size:11px;font-weight:700;vertical-align:1px;white-space:nowrap}
+.chev{display:inline-block;width:8px;height:8px;margin-left:8px;border-right:2px solid var(--teal);border-bottom:2px solid var(--teal);transform:rotate(45deg);transition:transform .25s;vertical-align:3px}
+.row.open .chev{transform:rotate(225deg);vertical-align:-1px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
+.row.open .detail{grid-template-rows:1fr}
+.detail>div{overflow:hidden}
+.card{position:relative;background:var(--mist);border-radius:14px;padding:16px;margin:0 0 14px;font-size:14.5px}
+.card .time{font-weight:600;color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+.cols h3{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--teal);margin-bottom:6px}
+.cols .no h3,.cols .mv h3{color:var(--char)}
+.cols ul{margin:0;padding:0;list-style:none}
+.cols li{position:relative;padding-left:14px;margin-top:5px;line-height:1.4}
+.cols li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.cols .no li::before{background:none;border-top:2px solid #8a8f90;border-radius:0;top:.65em}
+.cols .mv li::before{background:var(--amber)}
+.card .note{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
 
-  /* ---------- tabs ---------- */
-  .tabrow-outer{position:relative;margin-top:40px;border-bottom:1px solid var(--line)}
-  .tabrow{position:relative;display:flex;gap:32px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .tabrow::-webkit-scrollbar{display:none}
-  .tab{appearance:none;background:none;border:0;padding:14px 2px;cursor:pointer;white-space:nowrap;scroll-snap-align:start;
-    font:700 13px/1 'Inter',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
-    border-bottom:2px solid transparent}
-  .tab[aria-selected="true"]{color:var(--ink)}
-  .tab:focus-visible{outline:2px solid var(--teal-deep);outline-offset:4px}
-  .tabbar{position:absolute;bottom:-1px;height:3px;background:var(--grad);pointer-events:none}
-  .tabrow-outer::after{content:"";position:absolute;top:0;right:0;bottom:0;width:32px;pointer-events:none;
-    background:linear-gradient(90deg,rgba(255,253,250,0),var(--paper))}
-  @media(min-width:721px){.tabrow-outer::after{display:none}}
+/* ---------- anatomy ---------- */
+.anat{margin-top:48px;padding-top:36px;border-top:1px solid var(--line)}
+.anat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px 24px;align-items:center;margin-top:18px}
+.anat svg{width:100%;max-width:330px;margin:0 auto;height:auto;display:block;overflow:visible}
+.slab{cursor:pointer;transition:transform .35s var(--ease),opacity .25s;animation:drop .6s var(--ease) both;animation-delay:calc(var(--i)*90ms + 200ms)}
+.slab .hit{fill:transparent}
+.anat svg.has-sel .slab:not(.sel){opacity:.45}
+.slab.sel{transform:translate(10px,-6px)}
+.slab .edge{stroke:rgba(31,35,36,.35);stroke-width:1;stroke-linejoin:round}
+.slab.sel .edge{stroke:var(--ink);stroke-width:1.6}
+.slab text{font:700 12px Inter,sans-serif;fill:var(--ink)}
+@keyframes drop{from{opacity:0;translate:0 -26px}to{opacity:1;translate:0 0}}
+.layers{list-style:none;margin:0;padding:0}
+.layers button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.layers button b{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--mist);color:var(--teal)}
+.layers button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.layers button[aria-pressed="true"] b{background:var(--amber);color:var(--ink)}
+.side{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:8px 10px 2px}
+.lcard{grid-column:1/-1;background:var(--mist);border-radius:14px;padding:16px;margin-top:8px;min-height:118px}
+.lcard h3{font-size:18px}
+.lcard p{margin-top:6px;font-size:15px}
+.lcard .mv{margin-top:10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.lcard .mv::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:8px}
+.never{margin-top:14px;font-size:14px;color:var(--muted)}
 
-  /* ---------- trust strip ---------- */
-  .trust{position:sticky;top:0;z-index:20;margin-top:20px;
-    background:var(--paper);border:1px solid var(--line);border-radius:12px;
-    padding:14px 18px 12px;box-shadow:0 8px 24px rgba(44,43,46,.06);
-    transform:none}
-  .trust-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
-  .trust h2{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
-  .trust-in h2{color:var(--teal-deep)}
-  .trust-out h2{color:var(--muted)}
-  .trust p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
-  .trust-cta{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-soft);
-    font-size:13.5px;color:var(--ink)}
-  .trust-cta a{font-weight:700;text-decoration:none;border-bottom:1px solid rgba(5,109,95,.45)}
-  .trust-cta a:focus-visible{outline:2px solid var(--teal-deep);outline-offset:3px}
-
-  /* ---------- panels ---------- */
-  .panels{min-height:340px}
-  .panel{display:none;padding-top:8px}
-  .panel.on{display:block}
-
-  /* ---------- ladder (bathroom) ---------- */
-  .ladder{margin:44px 0 8px;padding-bottom:26px}
-  .ladder-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:76px}
-  .ladder-rail{position:relative;height:2px;background:rgba(44,43,46,.10);border-radius:1px}
-  .ladder-tick{position:absolute;top:-4px;width:1px;height:10px;background:var(--line-soft)}
-  .ladder-tick span{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--faint);white-space:nowrap}
-  .ladder-dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;
-    background:var(--grad);border:1.5px solid var(--ink);transform:translate(-50%,-50%)}
-  .ladder-label{position:absolute;bottom:14px;transform:translateX(-50%);text-align:center;white-space:nowrap}
-  .ladder-label .n{display:block;font-size:12px;color:var(--muted)}
-  .ladder-label .v{display:block;font-size:13px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
-  .ladder-label .kind{display:block;font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--faint)}
-  .ladder-label.edge-r{transform:translateX(-88%)}
-  .ladder-label.edge-l{transform:translateX(-10%)}
-  .ladder.has-below{padding-bottom:92px}
-  .ladder-label.below{bottom:auto;top:32px}
-  .ladder-range{position:absolute;top:-2px;height:6px;border-radius:3px;background:var(--grad);transform-origin:left}
-
-  /* ---------- ledger entries ---------- */
-  .entry{padding:44px 0;position:relative}
-  .entry + .entry{border-top:1px solid var(--line)}
-  .entry::before{content:"";position:absolute;left:-16px;top:44px;bottom:44px;width:2px;background:var(--teal);
-    transform:scaleY(0);transform-origin:top}
-  .entry-top{display:grid;grid-template-columns:220px minmax(240px,1fr);gap:28px;align-items:start;margin-bottom:22px}
-  .ghost{font-size:44px;font-weight:800;line-height:1;color:rgba(3,120,135,.35)}
-  .tier-name{margin-top:6px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal-deep)}
-  .entry h3{margin:6px 0 0;font-size:17px;font-weight:800;letter-spacing:-.2px}
-  .price-prefix{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--teal-deep);max-width:36ch}
-  .price{font-size:clamp(36px,4vw,52px);font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--ink);
-    font-variant-numeric:tabular-nums lining-nums}
-  .price small{font-size:.6em;font-weight:800}
-  .price-meta{margin-top:8px;font-size:13px;color:var(--faint);font-weight:500}
-
-  .blocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px}
-  .block h4{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase}
-  .block-in h4{color:var(--teal-deep)}
-  .block-out h4{color:var(--muted)}
-  .block-move h4{color:var(--ink)}
-  .block ul{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.6;color:var(--muted)}
-  .block ul li{position:relative;padding-left:16px;margin-bottom:7px}
-  .block-in ul li::before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;background:var(--teal);outline:1px solid rgba(3,120,135,.45)}
-  .block-out ul li::before{content:"";position:absolute;left:0;top:.68em;width:8px;height:1.5px;background:var(--faint)}
-  .block-move ul li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:5px;border:1.5px solid var(--teal-deep);border-radius:1px}
-
-  .recoup{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
-  .recoup-label{font-size:14px;color:var(--muted)}
-  .recoup-label b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums lining-nums}
-  .meter{margin-top:8px;height:4px;background:var(--line-soft);border-radius:2px;overflow:hidden}
-  .meter i{display:block;height:100%;background:var(--grad);border-radius:2px;transform:scaleX(0);transform-origin:left;width:var(--pct)}
-  .footnote{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;font-style:italic;color:var(--muted)}
-  .footnote b{color:var(--ink);font-style:normal}
-  .chip{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink);font-style:normal;
-    border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-variant-numeric:tabular-nums}
-
-  /* ---------- microcement pairing ---------- */
-  .pair{margin:36px 0 8px;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:rgba(3,120,135,.04)}
-  .pair-kicker{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--teal-deep)}
-  .pair h3{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-.2px}
-  .pair p{margin:0;font-size:15px;line-height:1.65;color:var(--muted);max-width:68ch}
-  .pair-links{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px}
-  .pair-links a{font-weight:650;text-decoration:none;border-bottom:1px solid rgba(5,109,95,.4)}
-  .pair-links a:focus-visible{outline:2px solid var(--teal-deep);outline-offset:3px}
-
-  /* ---------- band strip (tub-to-shower) ---------- */
-  .strip{margin:44px 0 12px;position:relative;padding-bottom:28px}
-  .strip-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:20px}
-  .strip-plot{position:relative}
-  .gridline{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
-  .gridline span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--faint);white-space:nowrap}
-  .band-row{position:relative;height:36px;margin-bottom:12px}
-  .band{position:absolute;top:8px;height:20px;border-radius:4px;background:var(--grad);transform:scaleX(0);transform-origin:left}
-  .band-name{position:absolute;top:-8px;font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap}
-  .band-val{position:absolute;top:10px;font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap;
-    font-variant-numeric:tabular-nums lining-nums}
-  .band-val .t{font-weight:500;color:var(--muted);font-size:12px}
-  .band-val.inside{top:11px}
-  .band-val.inside .t{color:var(--ink);opacity:.7}
-  .band.from{background:linear-gradient(90deg,var(--teal),rgba(3,120,135,0))}
-
-  /* ---------- sources / cta / afterword ---------- */
-  .src{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);line-height:1.6}
-  .src a{color:var(--teal-deep);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-  .cta-block{margin-top:72px;text-align:center}
-  .cta-lead{font-size:20px;font-weight:650;margin:0 0 18px}
-  .cta{display:inline-block;background:var(--grad);color:var(--paper);font-weight:700;font-size:16px;
-    padding:16px 32px;border-radius:12px;text-decoration:none}
-  .cta .arr{display:inline-block}
-  .cta:focus-visible{outline:2px solid var(--teal-deep);outline-offset:4px}
-  .afterword{margin:64px auto 0;max-width:62ch;padding-top:28px;border-top:1px solid var(--line);
-    font-size:16px;line-height:1.7;color:var(--muted)}
-  .afterword b{color:var(--ink);font-weight:650}
-  .sig{margin-top:14px;font-weight:650;color:var(--ink)}
-  .sig::before{content:"";display:inline-block;width:20px;height:3px;background:var(--grad);margin-right:10px;vertical-align:middle}
-
-  /* ---------- motion (only when .motion-ok on <html>) ---------- */
-  .motion-ok .deck-rule{transform:scaleX(0);transition:transform .6s var(--ease-out)}
-  .motion-ok .deck-rule.is-in{transform:scaleX(1)}
-  .motion-ok .fade-item{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
-  .motion-ok .fade-item.is-in{opacity:1;transform:none}
-  .motion-ok .entry{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease-out),transform .55s var(--ease-out)}
-  .motion-ok .entry.is-in{opacity:1;transform:none}
-  .motion-ok .meter i{transition:transform .8s var(--ease-data)}
-  .motion-ok .meter i.go{transform:scaleX(1)}
-  .motion-ok .band{transition:transform .7s var(--ease-data)}
-  .motion-ok .band.go{transform:scaleX(1)}
-  .motion-ok .band-val,.motion-ok .band-name{opacity:0;transform:translateY(4px);transition:opacity .25s ease-out,transform .25s ease-out}
-  .motion-ok .band-val.go,.motion-ok .band-name.go{opacity:1;transform:none}
-  .motion-ok .ladder-dot{opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .25s ease-out,transform .25s ease-out}
-  .motion-ok .ladder-dot.go{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  .motion-ok .ladder-range{transform:scaleX(0);transition:transform .7s var(--ease-data)}
-  .motion-ok .ladder-range.go{transform:scaleX(1)}
-  .motion-ok .tabbar{transition:left .28s cubic-bezier(.4,0,.2,1),width .28s cubic-bezier(.4,0,.2,1)}
-  .motion-ok .panel{transition:opacity .26s var(--ease-out),transform .26s var(--ease-out)}
-  html:not(.motion-ok) .meter i{transform:scaleX(1)}
-  html:not(.motion-ok) .band{transform:scaleX(1)}
-  html:not(.motion-ok) .entry,html:not(.motion-ok) .fade-item{opacity:1;transform:none}
-
-  @media(hover:hover) and (pointer:fine){
-    .motion-ok .tab{transition:color .15s ease-out,border-color .15s ease-out}
-    .tab:hover{color:var(--ink);border-bottom-color:rgba(3,120,135,.4)}
-    .motion-ok .cta{transition:transform .2s ease-out,box-shadow .2s ease-out}
-    .motion-ok .cta .arr{transition:transform .2s ease-out}
-    .cta:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(3,120,135,.22)}
-    .cta:hover .arr{transform:translateX(3px)}
-    .motion-ok .entry::before{transition:transform .2s ease-out}
-    .motion-ok .ghost{transition:color .2s ease-out}
-    .entry:hover::before{transform:scaleY(1)}
-    .entry:hover .ghost{color:var(--teal-deep)}
-    .src a,.pair-links a,.trust-cta a{transition:color .15s,text-decoration-thickness .15s,border-color .15s}
-    .src a:hover,.pair-links a:hover,.trust-cta a:hover{color:var(--teal-deeper);text-decoration-thickness:2px;border-bottom-color:var(--teal-deeper)}
-  }
-  .cta:active{transform:scale(.98)}
-
-  /* ---------- mobile ---------- */
-  @media(max-width:720px){
-    .wrap{padding-top:28px}
-    h1{font-size:clamp(26px,8vw,32px)}
-    .standfirst{font-size:17px}
-    .tabrow-outer{margin-top:32px}
-    .trust{position:static;padding:14px 14px 12px}
-    .trust-grid{grid-template-columns:1fr;gap:12px}
-    .entry{padding:32px 0}
-    .entry-top{grid-template-columns:1fr;gap:12px;margin-bottom:18px}
-    .ghost{font-size:28px;display:inline;margin-right:10px;vertical-align:baseline}
-    .tier-name{display:inline;margin-top:0}
-    .price{font-size:clamp(32px,9vw,44px)}
-    .kicker{font-size:11px;letter-spacing:2px}
-    .blocks{grid-template-columns:1fr;gap:16px}
-    .band-row{height:auto;margin-top:16px;padding-bottom:26px}
-    .band-name{position:static;display:inline;left:auto !important}
-    .band-val{position:static;display:inline;margin-left:6px;left:auto !important;right:auto !important;top:auto !important}
-    .band{top:auto;bottom:0;height:14px}
-    .band-val.inside .t{color:var(--muted);opacity:1}
-    .ladder-label .n,.ladder-label .kind{display:none}
-    .ladder-label .v{font-size:12px}
-    .ladder.has-below{padding-bottom:52px}
-  }
+/* ---------- close ---------- */
+.cta{margin-top:40px;background:var(--teal);color:#fff;border-radius:18px;padding:24px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.cta p{font-size:19px;font-weight:700;line-height:1.3;max-width:26ch}
+.cta a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:99px;background:var(--amber);color:var(--ink);text-decoration:none;font-weight:700}
+.fine{margin-top:22px;font-size:13.5px;color:var(--muted)}
+.fine summary{cursor:pointer;font-weight:600;color:var(--char);min-height:44px;display:flex;align-items:center}
+.fine p{margin:0 0 10px}
+@media (max-width:640px){
+.cols{grid-template-columns:1fr;gap:12px}
+.anat-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px 6px}
+.layers button{padding:4px 6px;font-size:13.5px;gap:8px}
+.cta a{flex:1 1 100%}
+.row .name{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.bar,.dot,.slab{animation:none}.detail,.slab,.chev{transition:none}}
 </style>
 </head>
 <body>
-<main class="wrap">
+<div class="wrap">
+<p class="eyebrow">Real Seattle numbers</p>
+<h1>Every price on one ruler.</h1>
+<p class="lede">These are the ranges we publish for Seattle bathrooms. Tap any line to see what it includes. No email needed.</p>
 
-  <div class="deck-rule" id="deckRule"></div>
-  <div class="kicker fade-item">Real Seattle numbers &middot; No email required</div>
-  <h1 class="fade-item">Browse Seattle cost bands</h1>
-  <p class="standfirst fade-item">These are the same ranges we publish in our guides — not a personalized calculator, not teaser pricing. Pick a project to see what a tier includes, what it does not, and what moves the number.</p>
+<div class="ruler" id="ruler" aria-label="Price ranges from zero to ninety thousand dollars"></div>
 
-  <div class="tabrow-outer fade-item">
-    <div class="tabrow" role="tablist" aria-label="Project type" id="tabrow">
-      <button class="tab" role="tab" id="tab-bath" aria-controls="p-bath" aria-selected="true">Bathroom renovation</button>
-      <button class="tab" role="tab" id="tab-t2s" aria-controls="p-t2s" aria-selected="false" tabindex="-1">Tub-to-shower</button>
-      <span class="tabbar" id="tabbar" aria-hidden="true"></span>
-    </div>
-  </div>
+<section class="anat" aria-labelledby="anat-h">
+<p class="eyebrow">Anatomy of a price</p>
+<h2 id="anat-h">Most of the work is behind the tile.</h2>
+<p class="lede">A bathroom is built in layers. Tap a layer to see what it is and what moves its cost.</p>
+<div class="anat-grid">
+<svg id="stack" viewBox="6 24 228 352" role="img" aria-label="Cutaway of a bathroom wall, shown as six stacked layers"></svg>
+<ul class="layers" id="layers"></ul>
+<div class="lcard" id="lcard" aria-live="polite"></div>
+</div>
+<p class="never"><strong>Never in a published range:</strong> permit fees when required, design retainers, structural surprises, asbestos or lead remediation, HOA fees.</p>
+</section>
 
-  <aside class="trust" aria-label="What these cost bands include">
-    <div class="trust-grid">
-      <div class="trust-in">
-        <h2>In these bands</h2>
-        <p>Labor + materials for the named scope. Seattle residential. Starting points from our published guides.</p>
-      </div>
-      <div class="trust-out">
-        <h2>Never in these bands</h2>
-        <p>Permit fees when required, design retainers, structural surprises, asbestos/lead remediation, fixture or finish upgrades beyond the tier story, HOA fees.</p>
-      </div>
-    </div>
-    <p class="trust-cta">A real number starts with a walkthrough. <a href="https://www.duetright.com/start" target="_top">Start Your Project</a>.</p>
-  </aside>
+<div class="cta">
+<p>A real number starts with a walkthrough.</p>
+<a href="https://www.duetright.com/start" target="_top">Start Your Project</a>
+</div>
 
-  <div class="panels">
-
-  <!-- ================= BATHROOM ================= -->
-  <section class="panel on" id="p-bath" role="tabpanel" aria-labelledby="tab-bath" tabindex="-1">
-
-    <div class="ladder has-below">
-      <div class="ladder-title">Where each tier lands &middot; range vs typical average &middot; $0–$90K</div>
-      <div class="ladder-rail">
-        <span class="ladder-tick" style="left:27.8%"><span>$25K</span></span>
-        <span class="ladder-tick" style="left:55.6%"><span>$50K</span></span>
-        <span class="ladder-tick" style="left:83.3%"><span>$75K</span></span>
-        <span class="ladder-label below" style="left:32.8%"><span class="n">DuetRight full renovation</span><span class="kind">Range</span><span class="v">$24K–$35K</span></span>
-        <span class="ladder-label" style="left:29%"><span class="n">Midrange</span><span class="kind">National avg</span><span class="v">$26,138</span></span>
-        <span class="ladder-label" style="left:46.9%"><span class="n">Universal design</span><span class="kind">National avg</span><span class="v">$42,183</span></span>
-        <span class="ladder-label edge-r" style="left:90.7%"><span class="n">Upscale</span><span class="kind">National avg</span><span class="v">$81,612</span></span>
-        <span class="ladder-range" style="left:26.7%;width:12.2%"></span>
-        <span class="ladder-dot" style="left:29%"></span>
-        <span class="ladder-dot" style="left:46.9%"></span>
-        <span class="ladder-dot" style="left:90.7%"></span>
-      </div>
-    </div>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">01</div><div class="tier-name">DuetRight full renovation</div><h3>A typical Seattle bathroom</h3></div>
-        <div>
-          <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="24000">$24,000</span>–<span data-count="35000">$35,000</span></div>
-          <div class="price-meta">Our own 2026 projects, same footprint</div>
-        </div>
-      </div>
-      <div class="footnote">Most of our full bathroom renovations land in this range. Your number comes after a walkthrough.</div>
-    </article>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">02</div><div class="tier-name">Midrange</div><h3>Full renovation, same footprint</h3></div>
-        <div>
-          <div class="price-prefix">National average (JLC 2025) &mdash; not a Seattle quote</div>
-          <div class="price"><span data-count="26138">$26,138</span></div>
-          <div class="price-meta">Typical 5×7 full bathroom</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>All four fixtures updated: toilet, sink, tub, shower</li>
-            <li>Durable, timeless finishes — not high-end customization</li>
-            <li>Same footprint: no expansion, no major layout change</li>
-            <li>Labor + materials for a typical Seattle 5×7</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>Expanding the room or moving walls</li>
-            <li>Designer fixtures or custom millwork</li>
-            <li>Permit fees, structural surprises, hazardous-material work</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>Room size versus a 5×7</li>
-            <li>Waterproofing complexity</li>
-            <li>Finish level and fixture choices</li>
-          </ul>
-        </div>
-      </div>
-      <div class="recoup">
-        <div class="recoup-label">JLC 2025 Cost vs. Value (national): about <b>80%</b> recouped · reported value added <b>$20,915</b></div>
-        <div class="meter"><i style="--pct:80%"></i></div>
-        <div class="footnote">Industry context from the JLC report — not a prediction for your Seattle home, and not a promise of resale return.</div>
-      </div>
-    </article>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">03</div><div class="tier-name">Universal design</div><h3>Aging-in-place, done beautifully</h3></div>
-        <div>
-          <div class="price-prefix">National average (JLC 2025) &mdash; not a Seattle quote</div>
-          <div class="price"><span data-count="42183">$42,183</span></div>
-          <div class="price-meta">Typical accessible 5×7</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>Fully wheelchair-accessible 5×7 bath with a residential finish</li>
-            <li>Widened entry, curbless shower, blocking for grab bars</li>
-            <li>Comfort-height toilet and an adaptive vanity</li>
-            <li>Safety and usability built into the layout</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>Expanding beyond a 5×7 footprint</li>
-            <li>Medical-grade equipment or custom accessibility millwork</li>
-            <li>Permit fees, structural reframing surprises, hazardous-material work</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>How much the entry and framing need to change</li>
-            <li>Waterproofing for a curbless floor</li>
-            <li>Fixture and finish choices</li>
-          </ul>
-        </div>
-      </div>
-      <div class="recoup">
-        <div class="recoup-label">JLC 2025 Cost vs. Value (national): about <b>61.2%</b> recouped · reported value added <b>$25,812</b></div>
-        <div class="meter"><i style="--pct:61.2%"></i></div>
-        <div class="footnote">Industry context from the JLC report — not a prediction for your Seattle home, and not a promise of resale return.</div>
-      </div>
-    </article>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">04</div><div class="tier-name">Upscale</div><h3>Expansion &amp; retreat</h3></div>
-        <div>
-          <div class="price-prefix">National average (JLC 2025) &mdash; not a Seattle quote</div>
-          <div class="price"><span data-count="81612">$81,612</span></div>
-          <div class="price-meta">Footprint typically grows ~35 → ~100 sq ft</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>Primary bath expanded — typically ~35 toward ~100 sq ft</li>
-            <li>Layout rebuilt around comfort; fixtures often move</li>
-            <li>Larger tiled shower, soaking tub, dual-sink vanity</li>
-            <li>Higher-end finishes for a retreat, not a refresh</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>Design retainers and custom architectural services</li>
-            <li>Structural surprises once walls come down</li>
-            <li>Permit fees, HOA fees, or finishes beyond this tier’s story</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>How far the footprint grows</li>
-            <li>Waterproofing and wet-room complexity</li>
-            <li>Fixture and finish level</li>
-          </ul>
-        </div>
-      </div>
-      <div class="recoup">
-        <div class="recoup-label">JLC 2025 Cost vs. Value (national): about <b>41.7%</b> recouped · reported value added <b>$34,000</b></div>
-        <div class="meter"><i style="--pct:41.7%"></i></div>
-        <div class="footnote">Industry context from the JLC report — not a prediction for your Seattle home, and not a promise of resale return.</div>
-      </div>
-    </article>
-
-    <aside class="pair" aria-label="Microcement as a bathroom finish">
-      <p class="pair-kicker">Bathroom finish pairing</p>
-      <h3>Considering microcement in the bath?</h3>
-      <p>A thin, hand-applied finish that can wrap walls, floors, and showers without grout lines. Our price is <b>$57–$60 per sq ft</b>, materials included. Your total depends on the size of the room, and we confirm it after a walkthrough.</p>
-      <div class="pair-links">
-        <a href="https://www.duetright.com/what-is-microcement" target="_top">What is microcement</a>
-        <a href="https://www.duetright.com/microcement-bathroom" target="_top">Microcement bathrooms</a>
-      </div>
-    </aside>
-
-    <p class="src">Sources: our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost" target="_top">2026 Seattle bathroom cost guide</a> (the Midrange, Universal design and Upscale figures above are national averages from the JLC 2025 Cost&nbsp;vs.&nbsp;Value Report) and our own 2026 projects.</p>
-  </section>
-
-  <!-- ================= TUB-TO-SHOWER ================= -->
-  <section class="panel" id="p-t2s" role="tabpanel" aria-labelledby="tab-t2s" tabindex="-1">
-
-    <div class="strip">
-      <div class="strip-title">Where each tier lands &middot; published ranges &middot; $0–$45K+</div>
-      <div class="strip-plot">
-        <span class="gridline" style="left:22.2%"><span>$10K</span></span>
-        <span class="gridline" style="left:44.4%"><span>$20K</span></span>
-        <span class="gridline" style="left:66.7%"><span>$30K</span></span>
-        <span class="gridline" style="left:88.9%"><span>$40K</span></span>
-        <div class="band-row">
-          <span class="band-name" style="left:28.9%">Direct swap</span>
-          <div class="band from" style="left:28.9%;width:11.1%"></div>
-          <span class="band-val" style="left:42%">From $13,000 <span class="t">&middot; 3–5 days</span></span>
-        </div>
-        <div class="band-row">
-          <span class="band-name" style="left:44.4%">Tiled walk-in</span>
-          <div class="band" style="left:44.4%;width:22.2%"></div>
-          <span class="band-val" style="left:68.7%">$20,000–$30,000 <span class="t">&middot; 2–3 wks</span></span>
-        </div>
-        <div class="band-row">
-          <span class="band-name" style="left:53.3%">Curbless</span>
-          <div class="band" style="left:53.3%;width:24.4%"></div>
-          <span class="band-val" style="right:48.7%">$24,000–$35,000 <span class="t">&middot; 3–4 wks</span></span>
-        </div>
-        <div class="band-row">
-          <span class="band-name" style="left:57.8%">Inside a full renovation</span>
-          <div class="band" style="left:57.8%;width:42.2%"></div>
-          <span class="band-val inside" style="right:2%">$26,000–$45,000+ <span class="t">&middot; 4–6 wks</span></span>
-        </div>
-      </div>
-    </div>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">01</div><div class="tier-name">Direct swap</div><h3>Acrylic or solid-surface</h3></div>
-        <div>
-          <div class="price-prefix">Starting price</div>
-          <div class="price"><small>From</small> <span data-count="13000">$13,000</span></div>
-          <div class="price-meta">Typically 3–5 working days</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>Tub out, one-piece or multi-piece shower in — same footprint, same drain</li>
-            <li>New valve trim, glass door or curtain rod, patch and paint</li>
-            <li>Permanent, code-compliant acrylic or solid-surface unit</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>A tiled shower or new waterproofing membrane</li>
-            <li>Moving the drain or changing the footprint</li>
-            <li>Permit fees when a jurisdiction requires them</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>Unit quality — acrylic vs solid-surface</li>
-            <li>Valve and glass choices</li>
-            <li>Patch-and-paint scope after the swap</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footnote">A liner installed over an existing tub in a day is a different product, with a different lifespan, than a conversion.</div>
-    </article>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">02</div><div class="tier-name">Tiled walk-in</div><h3>Same footprint</h3></div>
-        <div>
-          <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="20000">$20,000</span>–<span data-count="30000">$30,000</span></div>
-          <div class="price-meta">Typically 2–3 weeks</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>Full waterproofing system and sloped pan</li>
-            <li>Floor-to-ceiling tile, niche, pressure-balancing valve</li>
-            <li>Semi-frameless glass panel</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>A curbless / zero-threshold floor</li>
-            <li>Fixture moves or a larger footprint</li>
-            <li>Permit fees — a plumbing permit is usually required, and sits outside this band</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>Tile choice and wall area</li>
-            <li>Waterproofing system complexity</li>
-            <li>Glass and valve upgrades</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footnote">The tile isn’t what fails — <b>the membrane underneath is</b>. Most of the labor happens before you ever see tile.</div>
-    </article>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">03</div><div class="tier-name">Curbless</div><h3>Zero-threshold</h3></div>
-        <div>
-          <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="24000">$24,000</span>–<span data-count="35000">$35,000</span></div>
-          <div class="price-meta">Typically 3–4 weeks</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>Recessed or re-framed subfloor for a flush shower floor</li>
-            <li>Linear drain, extended waterproofing, larger glass</li>
-            <li>Bench and grab-bar blocking</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>A full-bath renovation (vanity, toilet, flooring outside the shower)</li>
-            <li>Design retainers or structural surprises in the floor system</li>
-            <li>Building-permit fees where framing changes</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>How much the subfloor needs to drop</li>
-            <li>Waterproofing extent</li>
-            <li>Glass size and finish level</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footnote">A flush floor is the accessibility move — and it usually looks cleaner, too.</div>
-    </article>
-
-    <article class="entry">
-      <div class="entry-top">
-        <div><div class="ghost" aria-hidden="true">04</div><div class="tier-name">Full renovation</div><h3>Conversion inside a full renovation</h3></div>
-        <div>
-          <div class="price-prefix">Range</div>
-          <div class="price"><span data-count="26000">$26,000</span>–<span data-count="45000">$45,000</span><small>+</small></div>
-          <div class="price-meta">Typically 4–6 weeks</div>
-        </div>
-      </div>
-      <div class="blocks">
-        <div class="block block-in">
-          <h4>Includes</h4>
-          <ul>
-            <li>The conversion plus flooring, vanity, toilet, lighting</li>
-            <li>Exhaust ventilation, electrical, and finishes</li>
-            <li>One crew and one timeline for the wet room</li>
-          </ul>
-        </div>
-        <div class="block block-out">
-          <h4>Not included</h4>
-          <ul>
-            <li>Expanding the room or a major layout redesign</li>
-            <li>Designer fixtures or custom millwork beyond this band</li>
-            <li>Permit fees — plumbing and electrical permits are typical, and sit outside this band</li>
-          </ul>
-        </div>
-        <div class="block block-move">
-          <h4>What moves the number</h4>
-          <ul>
-            <li>Finish level across the whole room</li>
-            <li>Fixture moves and waterproofing</li>
-            <li>Electrical and ventilation upgrades</li>
-          </ul>
-        </div>
-      </div>
-      <div class="footnote">Doing the conversion inside a full renovation keeps one crew and one timeline — instead of two projects a year apart.</div>
-    </article>
-
-    <p class="src">Source: our <a href="https://www.duetright.com/blog/tub-to-shower-conversion-seattle" target="_top">tub-to-shower conversion guide</a> — the same tiers, with the full cost table and FAQ. These are typical ranges, not quotes.</p>
-  </section>
-
-  </div><!-- /panels -->
-
-  <div class="cta-block">
-    <p class="cta-lead">A real number starts with a walkthrough.</p>
-    <a class="cta" href="https://www.duetright.com/start" target="_top">Start Your Project <span class="arr">&rarr;</span></a>
-  </div>
-
-  <div class="afterword">
-    <b>How to read these numbers:</b> they're honest starting points from our published Seattle guides, not bids. No email required to browse them. A real quote is scope-based — your home's condition, your material choices, and what we find behind the walls all move the number. We'd rather tell you that up front. The bands themselves are Austin's department — he prices every DuetRight project, so the numbers on this page and the numbers on a quote come from the same math.
-    <div class="sig">Angelo &amp; Stan</div>
-  </div>
-
-</main>
+<details class="fine">
+<summary>How to read these numbers</summary>
+<p>They are honest starting points from our published Seattle guides, not bids. Each range is labor and materials for the named scope in a Seattle home. A real quote is scope-based: your home's condition, your material choices and what we find behind the walls all move the number. Austin prices every DuetRight project, so the numbers on this page and the numbers on a quote come from the same math.</p>
+<p>Sources: our <a href="https://www.duetright.com/blog/seattle-bathroom-remodel-cost" target="_top">2026 Seattle bathroom cost guide</a>, our <a href="https://www.duetright.com/blog/tub-to-shower-conversion-seattle" target="_top">tub-to-shower conversion guide</a> and our own 2026 projects. Midrange, Universal design and Upscale are national averages from the JLC 2025 Cost vs. Value Report. They are industry context, not a prediction for your home and not a promise of resale return.</p>
+</details>
+</div>
 
 <script>
 (function(){
-  'use strict';
-  var COUNT_UP = true;
+'use strict';
+var MAX = 90000;
+var GROUPS = [
+{ title: 'Full bathroom', rows: [
+ { id:'full', ours:true, name:'Full bathroom renovation', lo:24000, hi:35000, tag:'Most of ours',
+   time:'Our own 2026 projects, same footprint',
+   note:'Most of our full bathroom renovations land in this range. Your number comes after a walkthrough.' }
+]},
+{ title: 'Showers', rows: [
+ { id:'swap', name:'Tub to shower, direct swap', from:13000, time:'Acrylic or solid-surface. Typically 3 to 5 working days',
+   inc:['Tub out, one-piece or multi-piece shower in. Same footprint, same drain','New valve trim, glass door or curtain rod, patch and paint','Permanent, code-compliant acrylic or solid-surface unit'],
+   not:['A tiled shower or new waterproofing membrane','Moving the drain or changing the footprint','Permit fees when a jurisdiction requires them'],
+   mv:['Unit quality: acrylic vs solid-surface','Valve and glass choices','Patch-and-paint scope after the swap'],
+   note:'A liner installed over an existing tub in a day is a different product, with a different lifespan, than a conversion.' },
+ { id:'tiled', name:'Tiled walk-in shower', lo:20000, hi:30000, time:'Same footprint. Typically 2 to 3 weeks',
+   inc:['Full waterproofing system and sloped pan','Floor-to-ceiling tile, niche, pressure-balancing valve','Semi-frameless glass panel'],
+   not:['A curbless, zero-threshold floor','Fixture moves or a larger footprint','Permit fees. A plumbing permit is usually required and sits outside this range'],
+   mv:['Tile choice and wall area','Waterproofing system complexity','Glass and valve upgrades'],
+   note:'The tile is not what fails. The membrane underneath is. Most of the labor happens before you ever see tile.' },
+ { id:'curbless', name:'Curbless shower', lo:24000, hi:35000, time:'Zero-threshold. Typically 3 to 4 weeks',
+   inc:['Recessed or re-framed subfloor for a flush shower floor','Linear drain, extended waterproofing, larger glass','Bench and grab-bar blocking'],
+   not:['A full-bath renovation (vanity, toilet, flooring outside the shower)','Design retainers or structural surprises in the floor system','Building-permit fees where framing changes'],
+   mv:['How much the subfloor needs to drop','Waterproofing extent','Glass size and finish level'],
+   note:'A flush floor is the accessibility move, and it usually looks cleaner too.' },
+ { id:'inside', name:'Shower inside a full renovation', lo:26000, hi:45000, plus:true, time:'Typically 4 to 6 weeks',
+   inc:['The conversion plus flooring, vanity, toilet, lighting','Exhaust ventilation, electrical and finishes','One crew and one timeline for the wet room'],
+   not:['Expanding the room or a major layout redesign','Designer fixtures or custom millwork beyond this range','Permit fees. Plumbing and electrical permits are typical and sit outside this range'],
+   mv:['Finish level across the whole room','Fixture moves and waterproofing','Electrical and ventilation upgrades'],
+   note:'Doing the conversion inside a full renovation keeps one crew and one timeline, instead of two projects a year apart.' }
+]},
+{ title: 'For context', sub:'National averages (JLC 2025). Not Seattle quotes.', rows: [
+ { id:'mid', name:'Midrange', avg:26138, time:'Full renovation, same footprint. Typical 5×7 full bathroom',
+   inc:['All four fixtures updated: toilet, sink, tub, shower','Durable, timeless finishes, not high-end customization','Same footprint: no expansion, no major layout change'],
+   not:['Expanding the room or moving walls','Designer fixtures or custom millwork','Permit fees, structural surprises, hazardous-material work'],
+   mv:['Room size versus a 5×7','Waterproofing complexity','Finish level and fixture choices'],
+   note:'JLC 2025 Cost vs. Value (national): about 80% recouped, reported value added $20,915.' },
+ { id:'ud', name:'Universal design', avg:42183, time:'Aging-in-place. Typical accessible 5×7',
+   inc:['Fully wheelchair-accessible 5×7 bath with a residential finish','Widened entry, curbless shower, blocking for grab bars','Comfort-height toilet and an adaptive vanity'],
+   not:['Expanding beyond a 5×7 footprint','Medical-grade equipment or custom accessibility millwork','Permit fees, structural reframing surprises, hazardous-material work'],
+   mv:['How much the entry and framing need to change','Waterproofing for a curbless floor','Fixture and finish choices'],
+   note:'JLC 2025 Cost vs. Value (national): about 61.2% recouped, reported value added $25,812.' },
+ { id:'up', name:'Upscale', avg:81612, time:'Expansion and retreat. Footprint typically grows from about 35 to about 100 sq ft',
+   inc:['Primary bath expanded, typically from about 35 toward 100 sq ft','Layout rebuilt around comfort; fixtures often move','Larger tiled shower, soaking tub, dual-sink vanity'],
+   not:['Design retainers and custom architectural services','Structural surprises once walls come down','Permit fees, HOA fees or finishes beyond this tier'],
+   mv:['How far the footprint grows','Waterproofing and wet-room complexity','Fixture and finish level'],
+   note:'JLC 2025 Cost vs. Value (national): about 41.7% recouped, reported value added $34,000.' }
+]}];
 
-  /* motion governor: .motion-ok only when the user allows motion */
-  var mq = window.matchMedia('(prefers-reduced-motion: no-preference)');
-  function setMotion(){ document.documentElement.classList.toggle('motion-ok', mq.matches); }
-  setMotion();
-  if (mq.addEventListener) mq.addEventListener('change', setMotion);
-  function motion(){ return document.documentElement.classList.contains('motion-ok'); }
+function k(n){ return '$' + (n/1000).toFixed(n % 1000 ? 1 : 0).replace(/\.0$/,'') + 'K'; }
+function full(n){ return '$' + n.toLocaleString('en-US'); }
+function pct(n){ return (n / MAX * 100).toFixed(2) + '%'; }
+function list(cls, title, items){ return '<div class="' + cls + '"><h3>' + title + '</h3><ul>' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ul></div>'; }
 
-  /* entrance choreography */
-  var fadeItems = [].slice.call(document.querySelectorAll('.fade-item'));
-  function entrance(){
-    if (!motion()) { fadeItems.forEach(function(el){ el.classList.add('is-in'); }); return; }
-    setTimeout(function(){
-      document.getElementById('deckRule').classList.add('is-in');
-      fadeItems.forEach(function(el, i){
-        setTimeout(function(){ el.classList.add('is-in'); }, 150 + i * 80);
-      });
-    }, 50);
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', entrance);
-  } else { entrance(); }
-
-  /* count-up */
-  function fmt(n, tilde){ return (tilde ? '~$' : '$') + Math.round(n).toLocaleString('en-US'); }
-  function countUp(span){
-    if (span.dataset.done) return;
-    span.dataset.done = '1';
-    var final_ = parseInt(span.dataset.count, 10);
-    var tilde = !!span.dataset.tilde;
-    if (!COUNT_UP || !motion()) { span.textContent = fmt(final_, tilde); return; }
-    var start = final_ * 0.6, t0 = null, DUR = 700;
-    function step(ts){
-      if (!t0) t0 = ts;
-      var t = Math.min(1, (ts - t0) / DUR);
-      var eased = 1 - Math.pow(1 - t, 3);
-      span.textContent = fmt(start + (final_ - start) * eased, tilde);
-      if (t < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-
-  /* scroll reveals */
-  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if (!en.isIntersecting) return;
-      io.unobserve(en.target);
-      en.target.classList.add('is-in');
-      [].forEach.call(en.target.querySelectorAll('[data-count]'), countUp);
-      setTimeout(function(){
-        [].forEach.call(en.target.querySelectorAll('.meter i'), function(m){ m.classList.add('go'); });
-      }, 200);
-    });
-  }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' }) : null;
-
-  var ioStrip = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if (!en.isIntersecting) return;
-      ioStrip.unobserve(en.target);
-      var bands = en.target.querySelectorAll('.band');
-      var names = en.target.querySelectorAll('.band-name');
-      var vals = en.target.querySelectorAll('.band-val');
-      [].forEach.call(bands, function(b, i){
-        setTimeout(function(){ b.classList.add('go'); }, i * 90);
-        setTimeout(function(){ if (names[i]) names[i].classList.add('go'); if (vals[i]) vals[i].classList.add('go'); }, i * 90 + 350);
-      });
-      [].forEach.call(en.target.querySelectorAll('.ladder-range, .ladder-dot'), function(d, i){
-        setTimeout(function(){ d.classList.add('go'); }, i * 90);
-      });
-    });
-  }, { threshold: 0.25 }) : null;
-
-  function finishAll(scope){
-    [].forEach.call(scope.querySelectorAll('.entry'), function(e){ e.classList.add('is-in'); });
-    [].forEach.call(scope.querySelectorAll('[data-count]'), countUp);
-    [].forEach.call(scope.querySelectorAll('.meter i, .band, .band-name, .band-val, .ladder-range, .ladder-dot'), function(el){ el.classList.add('go'); });
-  }
-  function arm(panel){
-    if (!io || !motion()) { finishAll(panel); return; }
-    [].forEach.call(panel.querySelectorAll('.entry'), function(e){ io.observe(e); });
-    [].forEach.call(panel.querySelectorAll('.strip, .ladder'), function(s){ ioStrip.observe(s); });
-  }
-
-  /* tabs */
-  var tabs = [].slice.call(document.querySelectorAll('.tab'));
-  var panelOf = { 'tab-bath': 'p-bath', 'tab-t2s': 'p-t2s' };
-  var tabbar = document.getElementById('tabbar');
-  var armed = { 'p-bath': true };
-
-  function placeBar(){
-    var active = document.querySelector('.tab[aria-selected="true"]');
-    if (!active) return;
-    tabbar.style.left = active.offsetLeft + 'px';
-    tabbar.style.width = active.offsetWidth + 'px';
-  }
-  function activate(tab){
-    var current = document.querySelector('.tab[aria-selected="true"]');
-    if (current === tab) return;
-    var outgoing = document.getElementById(panelOf[current.id]);
-    var incoming = document.getElementById(panelOf[tab.id]);
-    tabs.forEach(function(t){
-      var on = t === tab;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-    });
-    placeBar();
-    function show(){
-      outgoing.classList.remove('on');
-      outgoing.style.opacity = ''; outgoing.style.transform = '';
-      incoming.classList.add('on');
-      if (!armed[incoming.id]) { armed[incoming.id] = true; arm(incoming); }
-      if (motion()) {
-        incoming.style.opacity = '0'; incoming.style.transform = 'translateY(10px)';
-        requestAnimationFrame(function(){ requestAnimationFrame(function(){
-          incoming.style.opacity = '1'; incoming.style.transform = 'none';
-        }); });
-      }
-      requestAnimationFrame(function(){ requestAnimationFrame(postHeight); });
-    }
-    if (motion()) {
-      outgoing.style.opacity = '0'; outgoing.style.transform = 'translateY(-8px)';
-      setTimeout(show, 160);
-    } else { show(); }
-  }
-  tabs.forEach(function(t){ t.addEventListener('click', function(){ activate(t); }); });
-  document.getElementById('tabrow').addEventListener('keydown', function(e){
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    var i = tabs.indexOf(document.activeElement);
-    if (i < 0) return;
-    e.preventDefault();
-    var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-    next.focus(); activate(next);
+var ruler = document.getElementById('ruler'), html = '', i = 0;
+html += '<div class="axis" aria-hidden="true">' + [0,25000,50000,75000].map(function(v){ return '<span style="left:' + pct(v) + '">' + (v ? k(v) : '$0') + '</span>'; }).join('') + '</div>';
+html += '<div class="grid" aria-hidden="true">' + [25000,50000,75000].map(function(v){ return '<i style="left:' + pct(v) + '"></i>'; }).join('') + '</div>';
+GROUPS.forEach(function(g){
+  html += '<div><p class="group">' + g.title + (g.sub ? '<small>' + g.sub + '</small>' : '') + '</p></div>';
+  g.rows.forEach(function(r){
+    var price, mark;
+    if (r.avg) { price = full(r.avg) + ' <small>avg</small>'; mark = '<span class="dot" style="left:' + pct(r.avg) + '"></span>'; }
+    else if (r.from) { price = '<small>from</small> ' + full(r.from); mark = '<span class="bar from" style="left:' + pct(r.from) + ';width:' + pct(9000) + '"></span>'; }
+    else { price = k(r.lo) + ' to ' + k(r.hi) + (r.plus ? '+' : ''); mark = '<span class="bar' + (r.plus ? ' plus' : '') + '" style="left:' + pct(r.lo) + ';width:' + pct(r.hi - r.lo + (r.plus ? 6000 : 0)) + '"></span>'; }
+    var cols = r.inc ? '<div class="cols">' + list('in', 'Includes', r.inc) + list('no', 'Not included', r.not) + list('mv', 'What moves the number', r.mv) + '</div>' : '';
+    html += '<div class="row' + (r.ours ? ' ours' : '') + '" style="--i:' + (i++) + '">' +
+      '<button type="button" aria-expanded="false" aria-controls="d-' + r.id + '">' +
+      '<span class="top"><span class="name">' + r.name + (r.tag ? '<span class="tag">' + r.tag + '</span>' : '') + '<span class="chev" aria-hidden="true"></span></span><span class="price">' + price + '</span></span>' +
+      '<span class="track" aria-hidden="true" style="display:block">' + mark + '</span></button>' +
+      '<div class="detail" id="d-' + r.id + '"><div><div class="card"><p class="time">' + r.time + '</p>' + cols + '<p class="note">' + r.note + '</p></div></div></div></div>';
   });
-  window.addEventListener('resize', placeBar);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ placeBar(); postHeight(); });
-  placeBar();
+});
+ruler.innerHTML = html;
+[].forEach.call(ruler.querySelectorAll('.row'), function(row){
+  var b = row.querySelector('button');
+  b.addEventListener('click', function(){
+    var open = !row.classList.contains('open');
+    row.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    setTimeout(postHeight, 340);
+  });
+});
 
-  /* arm the initially visible panel */
-  arm(document.getElementById('p-bath'));
+/* ---------- anatomy: six layers, back of the wall (1) to what you see (6) ---------- */
+var LAYERS = [
+ { n:'Framing and subfloor', c:['#E7CFA4','#C9A871','#B8975F'], side:'hidden',
+   t:'Once the old room is out, we can see the structure. If it is sound, we build on it.',
+   mv:'Rot or damage found here is a structural surprise. It is priced when we see it, with your written approval.' },
+ { n:'Rough-in', c:['#DCE7E4','#B7CCC7','#A5BDB8'], side:'hidden',
+   t:'What sits inside the wall: where the valve, drain, lights and exhaust fan go. It is settled before the walls close.',
+   mv:'Fixture moves, electrical and ventilation upgrades.' },
+ { n:'Wall board and shower pan', c:['#EDEDEA','#CFCFCB','#BDBDB8'], side:'hidden',
+   t:'The surface the shower is built on, with a pan sloped to the drain.',
+   mv:'A curbless floor: how much the subfloor needs to drop.' },
+ { n:'Waterproofing', c:['#2C98A6','#037887','#025965'], side:'hidden',
+   t:'The tile is not what fails. The membrane underneath is. Most of the labor happens before you ever see tile.',
+   mv:'Waterproofing system complexity and how far it extends.' },
+ { n:'Tile or microcement', c:['#FBF3E1','#E5D6B4','#D4C39C'], side:'seen',
+   t:'The finish you chose. Microcement is $57 to $60 per sq ft, materials included.',
+   mv:'Tile choice and wall area. Finish level.' },
+ { n:'Fixtures and glass', c:['#FFD778','#FFBB2F','#D99B1C'], side:'seen',
+   t:'Glass, valve trim, vanity, toilet, mirror and lighting go in last.',
+   mv:'Glass size, valve and fixture choices.' }
+];
+var svg = document.getElementById('stack'), ul = document.getElementById('layers'), card = document.getElementById('lcard');
+var CX = 118, W = 104, H = 36, T = 13, GAP = 50, s = '', li = '';
+LAYERS.forEach(function(L, idx){
+  var cy = 318 - idx * GAP;
+  var top = [CX-W,cy, CX,cy-H, CX+W,cy, CX,cy+H].join(' ');
+  var left = [CX-W,cy, CX,cy+H, CX,cy+H+T, CX-W,cy+T].join(' ');
+  var right = [CX,cy+H, CX+W,cy, CX+W,cy+T, CX,cy+H+T].join(' ');
+  var extra = '';
+  if (idx === 4) extra = '<g stroke="#C9B78E" stroke-width=".9" opacity=".9">' + [-.5,0,.5].map(function(f){ return '<line x1="' + (CX-W+ (f+.5)*W) + '" y1="' + (cy - (f+.5)*H) + '" x2="' + (CX + (f+.5)*W) + '" y2="' + (cy + H - (f+.5)*H) + '"/><line x1="' + (CX-W+(f+.5)*W) + '" y1="' + (cy + (f+.5)*H) + '" x2="' + (CX+(f+.5)*W) + '" y2="' + (cy - H + (f+.5)*H) + '"/>'; }).join('') + '</g>';
+  if (idx === 1) extra = '<path d="M' + (CX-50) + ' ' + (cy+6) + ' L' + (CX+10) + ' ' + (cy-15) + ' L' + (CX+46) + ' ' + (cy-2) + '" fill="none" stroke="#037887" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + (CX+46) + '" cy="' + (cy-2) + '" r="4.5" fill="#FFBB2F" stroke="#1f2324" stroke-width="1"/>';
+  if (idx === 5) extra = '<ellipse cx="' + CX + '" cy="' + cy + '" rx="34" ry="12" fill="#FFFDFA" stroke="#1f2324" stroke-width="1" opacity=".9"/><circle cx="' + CX + '" cy="' + cy + '" r="3" fill="#1f2324"/>';
+  s += '<g class="slab" data-i="' + idx + '" style="--i:' + idx + '">' +
+      '<polygon class="edge" points="' + left + '" fill="' + L.c[1] + '"/><polygon class="edge" points="' + right + '" fill="' + L.c[2] + '"/>' +
+      '<polygon class="edge" points="' + top + '" fill="' + L.c[0] + '"/>' + extra +
+      '<circle cx="' + (CX-W+16) + '" cy="' + (cy+T+10) + '" r="10" fill="#FFFDFA" stroke="#1f2324" stroke-width="1"/><text x="' + (CX-W+16) + '" y="' + (cy+T+14.2) + '" text-anchor="middle">' + (idx+1) + '</text>' +
+      '<polygon class="hit" points="' + [CX-W,cy, CX,cy-H, CX+W,cy, CX+W,cy+T, CX,cy+H+T, CX-W,cy+T].join(' ') + '"/></g>';
+});
+svg.innerHTML = s; /* layer 1 is drawn first, so upper slabs overlap lower ones */
+var order = [5,4,3,2,1,0];
+li += '<li class="side">What you see</li>';
+order.forEach(function(idx, n){
+  if (n === 2) li += '<li class="side">Behind the tile</li>';
+  li += '<li><button type="button" data-i="' + idx + '" aria-pressed="false"><b>' + (idx+1) + '</b>' + LAYERS[idx].n + '</button></li>';
+});
+ul.innerHTML = li;
+function pick(idx){
+  var L = LAYERS[idx];
+  svg.classList.add('has-sel');
+  [].forEach.call(svg.querySelectorAll('.slab'), function(g){ g.classList.toggle('sel', +g.dataset.i === idx); });
+  [].forEach.call(ul.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', +b.dataset.i === idx ? 'true' : 'false'); });
+  card.innerHTML = '<h3>' + (idx+1) + '. ' + L.n + '</h3><p>' + L.t + '</p><p class="mv">Moves the number: ' + L.mv + '</p>';
+  postHeight();
+}
+svg.addEventListener('click', function(e){ var g = e.target.closest && e.target.closest('.slab'); if (g) pick(+g.dataset.i); });
+ul.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button'); if (b) pick(+b.dataset.i); });
+pick(3);
 
-  /* iframe height: keep the wrapper's viewport (max(78vh,700px) on
-     duetright.com) instead of growing to full document height. That
-     leaves an internal scroll, so the trust strip can stay sticky
-     while someone browses tiers. The message type is unchanged. */
-  function postHeight(){
-    try {
-      var viewport = Math.max(700, document.documentElement.clientHeight || 0);
-      parent.postMessage({ type: 'dr-ce-height', h: viewport }, '*');
-    } catch (e) {}
-  }
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(function(){ postHeight(); }).observe(document.documentElement);
-  } else {
-    setInterval(postHeight, 800);
-  }
-  window.addEventListener('load', postHeight);
-  window.addEventListener('orientationchange', function(){ setTimeout(postHeight, 300); });
+/* iframe height: report the full document height so the page has one scroll, not two */
+function postHeight(){
+  try { parent.postMessage({ type: 'dr-ce-height', h: Math.ceil(document.documentElement.getBoundingClientRect().height) + 8 }, '*'); } catch (e) {}
+}
+if ('ResizeObserver' in window) new ResizeObserver(postHeight).observe(document.body);
+window.addEventListener('load', postHeight);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(postHeight);
 })();
 </script>
 </body>
